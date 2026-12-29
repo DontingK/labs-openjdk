@@ -140,9 +140,14 @@ AC_DEFUN([FLAGS_SETUP_DEBUG_SYMBOLS],
     fi
 
     # -gdwarf-4 and -gdwarf-aranges were introduced in clang 5.0
-    GDWARF_FLAGS="-gdwarf-4 -gdwarf-aranges"
-    FLAGS_COMPILER_CHECK_ARGUMENTS(ARGUMENT: [${GDWARF_FLAGS}],
-        IF_FALSE: [GDWARF_FLAGS=""])
+    if test "x$OPENJDK_TARGET_OS" = xohos; then
+      # Build tools are compiled with host g++; -gdwarf-aranges is clang-only.
+      GDWARF_FLAGS="-gdwarf-4"
+    else
+      GDWARF_FLAGS="-gdwarf-4 -gdwarf-aranges"
+      FLAGS_COMPILER_CHECK_ARGUMENTS(ARGUMENT: [${GDWARF_FLAGS}],
+          IF_FALSE: [GDWARF_FLAGS=""])
+    fi
 
     CFLAGS_DEBUG_SYMBOLS="-g ${GDWARF_FLAGS}"
     ASFLAGS_DEBUG_SYMBOLS="-g"
