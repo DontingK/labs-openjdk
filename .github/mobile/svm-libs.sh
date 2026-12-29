@@ -19,6 +19,17 @@ case "$target" in
     AR="$bin/llvm-ar"
     NM="$bin/llvm-nm"
     os=linux ;;
+  ohos-aarch64)
+    if [ -z "${OHOS_SYSROOT:-}" ]; then
+      echo "OHOS_SYSROOT is not set; set it to .../native/sysroot" >&2
+      exit 1
+    fi
+    bin="${OHOS_TOOLCHAIN_BIN:-$OHOS_SYSROOT/../llvm/bin}"
+    CC="$bin/clang --target=aarch64-linux-ohos --sysroot=$OHOS_SYSROOT"
+    CXX="$bin/clang++ --target=aarch64-linux-ohos --sysroot=$OHOS_SYSROOT"
+    AR="$bin/llvm-ar"
+    NM="$bin/llvm-nm"
+    os=linux ;;
   ios-arm64)
     CC="xcrun -sdk iphoneos clang -target arm64-apple-ios15.0"
     AR="xcrun ar"
