@@ -670,6 +670,11 @@ static void set_timer_time(timer_t timerid, int64_t period_nanos) {
   }
 }
 
+#ifndef SIGEV_THREAD_ID
+// OHOS musl headers don't expose the Linux SIGEV_THREAD_ID extension.
+#define SIGEV_THREAD_ID 4
+#endif
+
 bool JfrCPUSamplerThread::create_timer_for_thread(JavaThread* thread, timer_t& timerid) {
   struct sigevent sev;
   sev.sigev_notify = SIGEV_THREAD_ID;

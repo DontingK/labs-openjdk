@@ -106,6 +106,7 @@ AC_DEFUN_ONCE([LIB_SETUP_FREETYPE],
   if test "x$OPENJDK_TARGET_OS" != "xwindows" && \
       test "x$OPENJDK_TARGET_OS" != "xmacosx" && \
       test "x$OPENJDK_TARGET_OS" != "xaix" && \
+      test "x$OPENJDK_TARGET_OS" != "xohos" && \
       test "x$OPENJDK_TARGET_LIBC" != "xbionic"; then
     FREETYPE_TO_USE=system
   fi

@@ -137,7 +137,7 @@
 
 #define MAX_PATH    (2 * K)
 
-#ifdef MUSL_LIBC
+#if defined(MUSL_LIBC) && !defined(__OHOS__)
 // dlvsym is not a part of POSIX
 // and musl libc doesn't implement it.
 static void *dlvsym(void *handle,
@@ -2006,15 +2006,20 @@ void * os::Linux::dll_load_in_vmthread(const char *filename, char *ebuf,
 }
 
 const char* os::Linux::dll_path(void* lib) {
+  assert(lib != nullptr, "dll_path parameter must not be null");
+#if defined(__OHOS__)
+  // OHOS musl dlfcn.h does not provide dlinfo().
+  return nullptr;
+#else
   struct link_map *lmap;
   const char* l_path = nullptr;
-  assert(lib != nullptr, "dll_path parameter must not be null");
 
   int res_dli = ::dlinfo(lib, RTLD_DI_LINKMAP, &lmap);
   if (res_dli == 0) {
     l_path = lmap->l_name;
   }
   return l_path;
+#endif
 }
 
 static unsigned count_newlines(const char* s) {

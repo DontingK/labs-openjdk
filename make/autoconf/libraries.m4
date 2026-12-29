@@ -44,6 +44,7 @@ AC_DEFUN_ONCE([LIB_DETERMINE_DEPENDENCIES],
   # Check if X11 is needed
   if test "x$OPENJDK_TARGET_OS" = xwindows ||
      test "x$OPENJDK_TARGET_OS" = xmacosx ||
+     test "x$OPENJDK_TARGET_OS" = xohos ||
      test "x$ENABLE_HEADLESS_ONLY" = xtrue; then
     NEEDS_LIB_X11=false
   else
@@ -53,7 +54,7 @@ AC_DEFUN_ONCE([LIB_DETERMINE_DEPENDENCIES],
 
   # Check if fontconfig is needed
   if test "x$OPENJDK_TARGET_OS" = xwindows || test "x$OPENJDK_TARGET_OS" = xmacosx ||
-     test "x$OPENJDK_TARGET_LIBC" = xbionic; then
+     test "x$OPENJDK_TARGET_OS" = xohos || test "x$OPENJDK_TARGET_LIBC" = xbionic; then
     # No fontconfig support on windows, macosx or android
     NEEDS_LIB_FONTCONFIG=false
   else
@@ -63,8 +64,8 @@ AC_DEFUN_ONCE([LIB_DETERMINE_DEPENDENCIES],
   fi
 
   # Check if cups is needed
-  if test "x$OPENJDK_TARGET_OS" = xwindows; then
-    # Windows have a separate print system
+  if test "x$OPENJDK_TARGET_OS" = xwindows || test "x$OPENJDK_TARGET_OS" = xohos; then
+    # Windows have a separate print system; OHOS has no CUPS
     NEEDS_LIB_CUPS=false
   elif test "x$OPENJDK_TARGET_LIBC" = xbionic || test "x$SDK_NAME" = xiphoneos ||
        test "x$SDK_NAME" = xiphonesimulator; then
@@ -80,7 +81,8 @@ AC_DEFUN_ONCE([LIB_DETERMINE_DEPENDENCIES],
   fi
 
   # Check if alsa is needed
-  if test "x$OPENJDK_TARGET_OS" = xlinux && test "x$OPENJDK_TARGET_LIBC" != xbionic; then
+  if test "x$OPENJDK_TARGET_OS" = xlinux && test "x$OPENJDK_TARGET_LIBC" != xbionic && \
+      test "x$OPENJDK_TARGET_OS" != xohos; then
     NEEDS_LIB_ALSA=true
   else
     NEEDS_LIB_ALSA=false

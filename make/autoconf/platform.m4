@@ -186,6 +186,10 @@ AC_DEFUN([PLATFORM_EXTRACT_VARS_FROM_CPU],
 AC_DEFUN([PLATFORM_EXTRACT_VARS_FROM_OS],
 [
   case "$1" in
+    *ohos*)
+      VAR_OS=ohos
+      VAR_OS_TYPE=unix
+      ;;
     *linux*)
       VAR_OS=linux
       VAR_OS_TYPE=unix
@@ -226,6 +230,9 @@ AC_DEFUN([PLATFORM_EXTRACT_VARS_FROM_OS],
 AC_DEFUN([PLATFORM_EXTRACT_VARS_FROM_LIBC],
 [
   case "$1" in
+    *ohos*)
+      VAR_LIBC=musl
+      ;;
     *linux*-musl)
       VAR_LIBC=musl
       ;;
@@ -247,6 +254,9 @@ AC_DEFUN([PLATFORM_EXTRACT_VARS_FROM_LIBC],
 AC_DEFUN([PLATFORM_EXTRACT_VARS_FROM_ABI],
 [
   case "$1" in
+    *ohos*)
+      VAR_ABI=musl
+      ;;
     *linux*-musl)
       VAR_ABI=musl
       ;;
@@ -525,6 +535,9 @@ AC_DEFUN([PLATFORM_SETUP_LEGACY_VARS_HELPER],
   if test "x$OPENJDK_$1_OS" = xmacosx; then
     HOTSPOT_$1_OS=bsd
   fi
+  if test "x$OPENJDK_$1_OS" = xohos; then
+    HOTSPOT_$1_OS=linux
+  fi
   AC_SUBST(HOTSPOT_$1_OS)
 
   HOTSPOT_$1_OS_TYPE=${OPENJDK_$1_OS_TYPE}
@@ -611,6 +624,9 @@ AC_DEFUN([PLATFORM_SET_RELEASE_FILE_OS_VALUES],
   fi
   if test "x$OPENJDK_TARGET_OS" = "xaix"; then
     RELEASE_FILE_OS_NAME="AIX"
+  fi
+  if test "x$OPENJDK_TARGET_OS" = "xohos"; then
+    RELEASE_FILE_OS_NAME="OHOS"
   fi
   RELEASE_FILE_OS_ARCH=${OPENJDK_TARGET_CPU}
   RELEASE_FILE_LIBC=${OPENJDK_TARGET_LIBC}

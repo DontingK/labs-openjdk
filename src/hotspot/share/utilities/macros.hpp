@@ -423,6 +423,14 @@
 #define NOT_WINDOWS(code) code
 #endif
 
+#ifdef __OHOS__
+#define OHOS_ONLY(code) code
+#define NOT_OHOS(code)
+#else
+#define OHOS_ONLY(code)
+#define NOT_OHOS(code) code
+#endif
+
 #if defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) || defined(__APPLE__)
 #ifndef BSD
 #define BSD

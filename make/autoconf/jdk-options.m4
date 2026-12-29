@@ -200,8 +200,8 @@ AC_DEFUN_ONCE([JDKOPT_SETUP_JDK_OPTIONS],
     INCLUDE_SA=false
   fi
   # Android and iOS run no HotSpot for the agent to attach to
-  if test "x$OPENJDK_TARGET_LIBC" = xbionic || test "x$SDK_NAME" = xiphoneos ||
-     test "x$SDK_NAME" = xiphonesimulator; then
+  if test "x$OPENJDK_TARGET_LIBC" = xbionic || test "x$OPENJDK_TARGET_OS" = xohos ||
+     test "x$SDK_NAME" = xiphoneos || test "x$SDK_NAME" = xiphonesimulator; then
     INCLUDE_SA=false
   fi
   AC_SUBST(INCLUDE_SA)
