@@ -8,7 +8,8 @@
 # usage: package-target.sh <target> <bundle> <jdk source> <graal source> <out>
 #
 # GRAALVM_HOME is the GraalVM whose JDK this branch is, its native-image writes the CAP query
-# programs. Android needs ANDROID_NDK_HOME.
+# programs. Android needs ANDROID_NDK_HOME. OHOS needs OHOS_SYSROOT (and optionally
+# OHOS_TOOLCHAIN_BIN, defaulting to $OHOS_SYSROOT/../llvm/bin).
 set -euxo pipefail
 target=$1
 bundle=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
@@ -25,6 +26,13 @@ export PATH="$GRAALVM_HOME/bin:$PATH"
 case "$target" in
   android-aarch64)
     nm="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm" ;;
+  ohos-aarch64)
+    if [ -z "${OHOS_SYSROOT:-}" ]; then
+      echo "OHOS_SYSROOT is not set; set it to .../native/sysroot" >&2
+      exit 1
+    fi
+    ohos_bin="${OHOS_TOOLCHAIN_BIN:-$OHOS_SYSROOT/../llvm/bin}"
+    nm="$ohos_bin/llvm-nm" ;;
   ios-arm64)
     sdk=iphoneos
     nm="xcrun nm"
@@ -61,6 +69,11 @@ if [ "$target" = android-aarch64 ]; then
   target_args="-Dsvm.targetArch=aarch64 -J-Djdk.internal.foreign.CABI=LINUX_AARCH_64"
   clang="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
   cflags="--target=aarch64-linux-android28 -I$GRAALVM_HOME/include -I$GRAALVM_HOME/include/linux"
+elif [ "$target" = ohos-aarch64 ]; then
+  platform=OHOS_AARCH64
+  target_args="-Dsvm.targetArch=aarch64 -J-Djdk.internal.foreign.CABI=LINUX_AARCH_64"
+  clang="$ohos_bin/clang"
+  cflags="--target=aarch64-linux-ohos --sysroot=$OHOS_SYSROOT -I$GRAALVM_HOME/include -I$GRAALVM_HOME/include/linux"
 else
   platform=IOS_AARCH64
   target_args="-Dsvm.targetName=iOS -Dsvm.targetArch=arm64 -H:PageSize=16384"
